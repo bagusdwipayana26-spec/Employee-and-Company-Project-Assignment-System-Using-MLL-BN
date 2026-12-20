@@ -196,26 +196,19 @@ int main() {
         }
         cout << "+--------------------------------------+--------------------------------------+" << endl;
         cout << "| [ KARYAWAN ]                         | [ PROYEK ]                           |" << endl;
-        cout << "|  1. Tambah Karyawan                  | 12. Tambah Proyek                    |" << endl;
-        cout << "|  2. Tampilkan Semua Karyawan         | 13. Tampilkan Semua Proyek           |" << endl;
-        cout << "|  3. Cari Karyawan (ID)               | 14. Cari Proyek (ID)                 |" << endl;
-        cout << "|  4. Update Karyawan                  | 15. Update Detail Proyek             |" << endl;
-        cout << "|  5. Hapus Karyawan                   | 16. Update Status Proyek             |" << endl;
-        cout << "|  6. Tampilkan Karyawan Nganggur      | 17. Urutkan Proyek (Beban Max)       |" << endl;
-        cout << "|  7. Filter Karyawan per Keahlian     | 18. Filter Proyek per Status         |" << endl;
-        cout << "+--------------------------------------+ 19. Filter Proyek per Keahlian       |" << endl;
-        cout << "| [ PENUGASAN & RELASI ]               | 20. Cek Kepadatan Jadwal             |" << endl;
-        cout << "|  8. Tugaskan Proyek ke Karyawan      | 21. Statistik Proyek                 |" << endl;
-        cout << "|  9. Cabut Proyek dari Karyawan       | 22. Hapus Satu Proyek                |" << endl;
-        cout << "| 10. Cek Beban & Sisa Kapasitas       | 23. Hapus Proyek Selesai (Done)      |" << endl;
-        cout << "| 11. Cek Relasi Karyawan & Proyek     | 24. Hapus Semua Proyek (CEO)         |" << endl;
+        cout << "|  1. Tambah Karyawan                  | 10. Tambah Proyek                    |" << endl;
+        cout << "|  2. Tampilkan Karyawan               | 11. Tampilkan Semua Proyek           |" << endl;
+        cout << "|  3. Cari & Cek Beban Karyawan        | 12. Cari Proyek (ID)                 |" << endl;
+        cout << "|  4. Update Karyawan                  | 13. Update Proyek / Status           |" << endl;
+        cout << "|  5. Hapus Karyawan                   | 14. Urutkan Proyek (Beban Max)       |" << endl;
+        cout << "|  6. Filter Karyawan                  | 15. Filter & Cek Jadwal Proyek       |" << endl;
+        cout << "+--------------------------------------+ 16. Statistik Proyek                 |" << endl;
+        cout << "| [ PENUGASAN & REKOMENDASI ]          | 17. Hapus Proyek                     |" << endl;
+        cout << "|  7. Tugaskan Proyek ke Karyawan      +--------------------------------------+" << endl;
+        cout << "|  8. Cabut / Cek Relasi Proyek        | [ SISTEM ]                           |" << endl;
+        cout << "|  9. Rekomendasi & Tugaskan Terbaik   |  0. Keluar                           |" << endl;
         cout << "+--------------------------------------+--------------------------------------+" << endl;
-        cout << "| [ PENCARIAN & REKOMENDASI ]                                                 |" << endl;
-        cout << "| 25. Tampil Karyawan Urut ID          | 28. Semua Rekomendasi Kandidat       |" << endl;
-        cout << "| 26. Cari Cepat Karyawan              | 29. Cari & Tugaskan Terbaik          |" << endl;
-        cout << "| 27. Filter Sisa Kapasitas            |  0. Keluar                           |" << endl;
-        cout << "+--------------------------------------+--------------------------------------+" << endl;
-        cout << "Pilih menu [0-29]: ";
+        cout << "Pilih menu [0-17]: ";
         cin >> pil;
 
         if (pil == 1) {
@@ -249,16 +242,40 @@ int main() {
                 }
             }
         } else if (pil == 2) {
+            int sub;
+            cout << "Tampilkan (1 = Semua, 2 = Urut ID, 3 = Nganggur): ";
+            cin >> sub;
             cout << endl;
-            showKaryawan(L);
+            if (sub == 1) {
+                showKaryawan(L);
+            } else if (sub == 2) {
+                if (root == nullptr) {
+                    cout << "Data karyawan masih kosong." << endl;
+                } else {
+                    cout << "Daftar Karyawan (Urut ID):" << endl;
+                    showInOrderBST(root);
+                }
+            } else if (sub == 3) {
+                showKaryawanNganggur(L);
+            } else {
+                cout << "Pilihan tidak tersedia." << endl;
+            }
         } else if (pil == 3) {
             string id;
             cout << "ID Karyawan: ";
             cin >> id;
-            adrParent P = findKaryawan(L, id);
-            if (P != nullptr) {
+            adrBST hasil = searchBST(root, id);
+            if (hasil != nullptr && hasil->ptrParent != nullptr) {
+                adrParent P = hasil->ptrParent;
                 cout << endl;
                 printKaryawan(P);
+                if (isKaryawanNganggur(P)) {
+                    cout << "Status         : Nganggur / Idle" << endl;
+                } else {
+                    cout << "Status         : Aktif" << endl;
+                }
+                cout << "Beban Kerja    : " << hitungBebanKerja(P) << "/" << P->info.kapasitas << "%" << endl;
+                cout << "Sisa Kapasitas : " << sisaKapasitas(P) << "%" << endl;
             } else {
                 cout << "Karyawan tidak ditemukan." << endl;
             }
@@ -304,15 +321,33 @@ int main() {
                 cout << "Karyawan berhasil dihapus." << endl;
             }
         } else if (pil == 6) {
-            cout << endl;
-            showKaryawanNganggur(L);
+            int sub;
+            cout << "Filter berdasarkan (1 = Keahlian, 2 = Minimal Sisa Kapasitas): ";
+            cin >> sub;
+            if (sub == 1) {
+                string skill;
+                cout << "Masukkan keahlian: ";
+                cin >> skill;
+                cout << endl;
+                showKaryawanCocok(L, skill);
+            } else if (sub == 2) {
+                if (root == nullptr) {
+                    cout << "Data karyawan masih kosong." << endl;
+                } else {
+                    int minSisa;
+                    cout << "Minimal sisa kapasitas (%): ";
+                    cin >> minSisa;
+                    if (minSisa < 0 || minSisa > 100) {
+                        cout << "Masukkan angka 0 sampai 100." << endl;
+                    } else {
+                        cout << endl;
+                        showBySisaKapasitasBST(root, minSisa);
+                    }
+                }
+            } else {
+                cout << "Pilihan tidak tersedia." << endl;
+            }
         } else if (pil == 7) {
-            string skill;
-            cout << "Masukkan keahlian: ";
-            cin >> skill;
-            cout << endl;
-            showKaryawanCocok(L, skill);
-        } else if (pil == 8) {
             string idK, idP;
             cout << "ID Karyawan : ";
             cin >> idK;
@@ -328,57 +363,69 @@ int main() {
             } else {
                 tugaskanProyek(nodeK->ptrParent, C);
             }
-        } else if (pil == 9) {
-            string idK, idP;
-            cout << "ID Karyawan : ";
-            cin >> idK;
-            cout << "ID Proyek   : ";
-            cin >> idP;
+        } else if (pil == 8) {
+            int sub;
+            cout << "Pilih aksi (1 = Cabut Penugasan, 2 = Cek Relasi): ";
+            cin >> sub;
+            if (sub == 1 || sub == 2) {
+                string idK, idP;
+                cout << "ID Karyawan : ";
+                cin >> idK;
+                cout << "ID Proyek   : ";
+                cin >> idP;
 
-            adrBST nodeK = searchBST(root, idK);
-            if (nodeK == nullptr || nodeK->ptrParent == nullptr) {
-                cout << "Karyawan tidak ditemukan." << endl;
-            } else if (deleteRelasi(nodeK->ptrParent, idP)) {
-                cout << "Penugasan proyek berhasil dicabut." << endl;
+                adrBST nodeK = searchBST(root, idK);
+                if (nodeK == nullptr || nodeK->ptrParent == nullptr) {
+                    cout << "Karyawan tidak ditemukan." << endl;
+                } else if (sub == 1) {
+                    if (deleteRelasi(nodeK->ptrParent, idP)) {
+                        cout << "Penugasan proyek berhasil dicabut." << endl;
+                    } else {
+                        cout << "Karyawan tidak memegang proyek tersebut." << endl;
+                    }
+                } else {
+                    if (findRelasi(nodeK->ptrParent, idP) != nullptr) {
+                        cout << "Ya, " << nodeK->ptrParent->info.nama << " memegang proyek " << idP << "." << endl;
+                    } else {
+                        cout << "Tidak, " << nodeK->ptrParent->info.nama << " tidak memegang proyek " << idP << "." << endl;
+                    }
+                }
             } else {
-                cout << "Karyawan tidak memegang proyek tersebut." << endl;
+                cout << "Pilihan tidak tersedia." << endl;
+            }
+        } else if (pil == 9) {
+            if (root == nullptr) {
+                cout << "Data karyawan masih kosong." << endl;
+            } else {
+                string idP;
+                cout << "ID Proyek: ";
+                cin >> idP;
+                adrproyek C = searchProyek(firstChild, idP);
+                if (C == nullptr) {
+                    cout << "Proyek tidak ditemukan." << endl;
+                } else {
+                    int beban = 0;
+                    if (C->info.status == "Ongoing") {
+                        beban = C->info.porsiKerja;
+                    }
+                    adrParent terbaik = cariKandidatTerbaik(root, C->info.syaratKeahlian, beban, C->info.idProyek);
+                    if (terbaik == nullptr) {
+                        cout << "Tidak ada kandidat yang memenuhi syarat." << endl;
+                    } else {
+                        cout << "\nSemua Kandidat yang Cocok:" << endl;
+                        showRekomendasiKandidat(root, C->info.syaratKeahlian, beban, C->info.idProyek);
+                        cout << "\n=== KANDIDAT TERBAIK ===" << endl;
+                        printKaryawan(terbaik);
+                        int ya;
+                        cout << "\nTugaskan proyek ke " << terbaik->info.nama << "? (1 = Ya, 0 = Tidak): ";
+                        cin >> ya;
+                        if (ya == 1) {
+                            tugaskanProyek(terbaik, C);
+                        }
+                    }
+                }
             }
         } else if (pil == 10) {
-            string idK;
-            cout << "ID Karyawan : ";
-            cin >> idK;
-
-            adrBST nodeK = searchBST(root, idK);
-            if (nodeK == nullptr || nodeK->ptrParent == nullptr) {
-                cout << "Karyawan tidak ditemukan." << endl;
-            } else {
-                adrParent P = nodeK->ptrParent;
-                cout << "\nNama           : " << P->info.nama << endl;
-                if (isKaryawanNganggur(P)) {
-                    cout << "Status         : Nganggur / Idle" << endl;
-                } else {
-                    cout << "Status         : Aktif" << endl;
-                }
-                cout << "Kapasitas      : " << P->info.kapasitas << "%" << endl;
-                cout << "Beban Kerja    : " << hitungBebanKerja(P) << "%" << endl;
-                cout << "Sisa Kapasitas : " << sisaKapasitas(P) << "%" << endl;
-            }
-        } else if (pil == 11) {
-            string idK, idP;
-            cout << "ID Karyawan : ";
-            cin >> idK;
-            cout << "ID Proyek   : ";
-            cin >> idP;
-
-            adrBST nodeK = searchBST(root, idK);
-            if (nodeK == nullptr || nodeK->ptrParent == nullptr) {
-                cout << "Karyawan tidak ditemukan." << endl;
-            } else if (findRelasi(nodeK->ptrParent, idP) != nullptr) {
-                cout << "Ya, " << nodeK->ptrParent->info.nama << " memegang proyek " << idP << "." << endl;
-            } else {
-                cout << "Tidak, " << nodeK->ptrParent->info.nama << " tidak memegang proyek " << idP << "." << endl;
-            }
-        } else if (pil == 12) {
             string id, nama, peran, keahlian, jadwal, status;
             int porsi, pilihStat;
 
@@ -413,10 +460,10 @@ int main() {
                     cout << "Proyek berhasil ditambahkan." << endl;
                 }
             }
-        } else if (pil == 13) {
+        } else if (pil == 11) {
             cout << "\nDaftar Master Proyek:" << endl;
             showProyek(firstChild);
-        } else if (pil == 14) {
+        } else if (pil == 12) {
             string id;
             cout << "ID Proyek: ";
             cin >> id;
@@ -432,199 +479,143 @@ int main() {
             } else {
                 cout << "Proyek tidak ditemukan." << endl;
             }
-        } else if (pil == 15) {
-            string id, nama, peran, keahlian, jadwal;
-            int porsi;
-            cout << "ID Proyek yang diupdate: ";
-            cin >> id;
-            if (searchProyek(firstChild, id) == nullptr) {
-                cout << "Proyek tidak ditemukan." << endl;
-            } else {
-                cout << "Nama Baru (tanpa spasi)  : ";
-                cin >> nama;
-                cout << "Peran Baru (tanpa spasi) : ";
-                cin >> peran;
-                cout << "Syarat Keahlian Baru     : ";
-                cin >> keahlian;
-                cout << "Jadwal Baru              : ";
-                cin >> jadwal;
-                cout << "Porsi Kerja Baru (0-100) : ";
-                cin >> porsi;
+        } else if (pil == 13) {
+            int sub;
+            cout << "Update (1 = Detail Proyek, 2 = Status Ongoing/Done): ";
+            cin >> sub;
+            if (sub == 1) {
+                string id, nama, peran, keahlian, jadwal;
+                int porsi;
+                cout << "ID Proyek yang diupdate: ";
+                cin >> id;
+                if (searchProyek(firstChild, id) == nullptr) {
+                    cout << "Proyek tidak ditemukan." << endl;
+                } else {
+                    cout << "Nama Baru (tanpa spasi)  : ";
+                    cin >> nama;
+                    cout << "Peran Baru (tanpa spasi) : ";
+                    cin >> peran;
+                    cout << "Syarat Keahlian Baru     : ";
+                    cin >> keahlian;
+                    cout << "Jadwal Baru              : ";
+                    cin >> jadwal;
+                    cout << "Porsi Kerja Baru (0-100) : ";
+                    cin >> porsi;
 
-                if (updateProyek(firstChild, id, nama, peran, keahlian, jadwal, porsi)) {
-                    cout << "Detail proyek berhasil diupdate." << endl;
-                } else {
-                    cout << "Update gagal." << endl;
+                    if (updateProyek(firstChild, id, nama, peran, keahlian, jadwal, porsi)) {
+                        cout << "Detail proyek berhasil diupdate." << endl;
+                    } else {
+                        cout << "Update gagal." << endl;
+                    }
                 }
-            }
-        } else if (pil == 16) {
-            string id, statusBaru;
-            int pilihStat;
-            cout << "ID Proyek: ";
-            cin >> id;
-            if (searchProyek(firstChild, id) == nullptr) {
-                cout << "Proyek tidak ditemukan." << endl;
+            } else if (sub == 2) {
+                string id, statusBaru;
+                int pilihStat;
+                cout << "ID Proyek: ";
+                cin >> id;
+                if (searchProyek(firstChild, id) == nullptr) {
+                    cout << "Proyek tidak ditemukan." << endl;
+                } else {
+                    cout << "Status Baru (1 = Ongoing, 2 = Done): ";
+                    cin >> pilihStat;
+                    if (pilihStat == 2) {
+                        statusBaru = "Done";
+                    } else {
+                        statusBaru = "Ongoing";
+                    }
+                    updateStatusProyek(firstChild, id, statusBaru);
+                    cout << "Status proyek diubah menjadi " << statusBaru << "." << endl;
+                }
             } else {
-                cout << "Status Baru (1 = Ongoing, 2 = Done): ";
-                cin >> pilihStat;
-                if (pilihStat == 2) {
-                    statusBaru = "Done";
-                } else {
-                    statusBaru = "Ongoing";
-                }
-                updateStatusProyek(firstChild, id, statusBaru);
-                cout << "Status proyek diubah menjadi " << statusBaru << "." << endl;
+                cout << "Pilihan tidak tersedia." << endl;
             }
-        } else if (pil == 17) {
+        } else if (pil == 14) {
             sortProyekByBeban(firstChild);
             cout << "\nProyek berhasil diurutkan:" << endl;
             showProyek(firstChild);
-        } else if (pil == 18) {
-            int pilihStat;
-            string statusDicari;
-            cout << "Pilih Status (1 = Ongoing, 2 = Done): ";
-            cin >> pilihStat;
-            if (pilihStat == 2) {
-                statusDicari = "Done";
+        } else if (pil == 15) {
+            int sub;
+            cout << "Filter berdasarkan (1 = Status, 2 = Keahlian, 3 = Cek Kepadatan Jadwal): ";
+            cin >> sub;
+            if (sub == 1) {
+                int pilihStat;
+                string statusDicari;
+                cout << "Pilih Status (1 = Ongoing, 2 = Done): ";
+                cin >> pilihStat;
+                if (pilihStat == 2) {
+                    statusDicari = "Done";
+                } else {
+                    statusDicari = "Ongoing";
+                }
+                cout << "\nProyek berstatus " << statusDicari << ":" << endl;
+                showProyekByStatus(firstChild, statusDicari);
+            } else if (sub == 2) {
+                string skill;
+                cout << "Masukkan keahlian: ";
+                cin >> skill;
+                cout << endl;
+                showProyekByKeahlian(firstChild, skill);
+            } else if (sub == 3) {
+                string jadwal;
+                cout << "Masukkan jadwal (misal Senin_09.00): ";
+                cin >> jadwal;
+                cout << endl;
+                showProyekByJadwal(firstChild, jadwal);
             } else {
-                statusDicari = "Ongoing";
+                cout << "Pilihan tidak tersedia." << endl;
             }
-            cout << "\nProyek berstatus " << statusDicari << ":" << endl;
-            showProyekByStatus(firstChild, statusDicari);
-        } else if (pil == 19) {
-            string skill;
-            cout << "Masukkan keahlian: ";
-            cin >> skill;
-            cout << endl;
-            showProyekByKeahlian(firstChild, skill);
-        } else if (pil == 20) {
-            string jadwal;
-            cout << "Masukkan jadwal (misal Senin_09.00): ";
-            cin >> jadwal;
-            cout << endl;
-            showProyekByJadwal(firstChild, jadwal);
-        } else if (pil == 21) {
+        } else if (pil == 16) {
             cout << endl;
             showStatistikProyek(firstChild);
-        } else if (pil == 22) {
-            string id;
-            cout << "ID Proyek yang dihapus: ";
-            cin >> id;
-            if (searchProyek(firstChild, id) == nullptr) {
-                cout << "Proyek tidak ditemukan." << endl;
-            } else {
-                hapusRelasiProyek(L, id);
-                deleteProyek(firstChild, id);
-                cout << "Proyek dan relasinya berhasil dihapus." << endl;
-            }
-        } else if (pil == 23) {
-            int jml = hitungProyekSelesai(firstChild);
-            if (jml == 0) {
-                cout << "Tidak ada proyek berstatus Done." << endl;
-            } else {
-                adrproyek P = firstChild;
-                while (P != nullptr) {
-                    if (P->info.status == "Done") {
-                        hapusRelasiProyek(L, P->info.idProyek);
-                    }
-                    P = P->next;
+        } else if (pil == 17) {
+            int sub;
+            cout << "Hapus (1 = Satu Proyek, 2 = Semua Done, 3 = Semua Proyek [CEO]): ";
+            cin >> sub;
+            if (sub == 1) {
+                string id;
+                cout << "ID Proyek yang dihapus: ";
+                cin >> id;
+                if (searchProyek(firstChild, id) == nullptr) {
+                    cout << "Proyek tidak ditemukan." << endl;
+                } else {
+                    hapusRelasiProyek(L, id);
+                    deleteProyek(firstChild, id);
+                    cout << "Proyek dan relasinya berhasil dihapus." << endl;
                 }
-                deleteCompletedProyek(firstChild);
-                cout << jml << " proyek Done berhasil dibersihkan." << endl;
-            }
-        } else if (pil == 24) {
-            if (role != "CEO") {
-                cout << "Akses ditolak! Hanya CEO yang dapat menghapus semua proyek." << endl;
-            } else {
-                int yakin;
-                cout << "Hapus semua proyek? (1 = Ya, 0 = Batal): ";
-                cin >> yakin;
-                if (yakin == 1) {
+            } else if (sub == 2) {
+                int jml = hitungProyekSelesai(firstChild);
+                if (jml == 0) {
+                    cout << "Tidak ada proyek berstatus Done." << endl;
+                } else {
                     adrproyek P = firstChild;
                     while (P != nullptr) {
-                        hapusRelasiProyek(L, P->info.idProyek);
+                        if (P->info.status == "Done") {
+                            hapusRelasiProyek(L, P->info.idProyek);
+                        }
                         P = P->next;
                     }
-                    deleteAllProyek(firstChild);
-                    cout << "Semua proyek dan relasinya telah dihapus." << endl;
+                    deleteCompletedProyek(firstChild);
+                    cout << jml << " proyek Done berhasil dibersihkan." << endl;
                 }
-            }
-        } else if (pil == 25) {
-            if (root == nullptr) {
-                cout << "Data karyawan masih kosong." << endl;
-            } else {
-                cout << "\nDaftar Karyawan (Urut ID):" << endl;
-                showInOrderBST(root);
-            }
-        } else if (pil == 26) {
-            string id;
-            cout << "ID Karyawan: ";
-            cin >> id;
-            adrBST hasil = searchBST(root, id);
-            if (hasil != nullptr && hasil->ptrParent != nullptr) {
-                cout << endl;
-                printKaryawan(hasil->ptrParent);
-            } else {
-                cout << "Karyawan tidak ditemukan." << endl;
-            }
-        } else if (pil == 27) {
-            if (root == nullptr) {
-                cout << "Data karyawan masih kosong." << endl;
-            } else {
-                int minSisa;
-                cout << "Minimal sisa kapasitas (%): ";
-                cin >> minSisa;
-                if (minSisa < 0 || minSisa > 100) {
-                    cout << "Masukkan angka 0 sampai 100." << endl;
+            } else if (sub == 3) {
+                if (role != "CEO") {
+                    cout << "Akses ditolak! Hanya CEO yang dapat menghapus semua proyek." << endl;
                 } else {
-                    cout << endl;
-                    showBySisaKapasitasBST(root, minSisa);
-                }
-            }
-        } else if (pil == 28) {
-            string idP;
-            cout << "ID Proyek: ";
-            cin >> idP;
-            adrproyek C = searchProyek(firstChild, idP);
-            if (C == nullptr) {
-                cout << "Proyek tidak ditemukan." << endl;
-            } else {
-                int beban = 0;
-                if (C->info.status == "Ongoing") {
-                    beban = C->info.porsiKerja;
-                }
-                if (cariKandidatTerbaik(root, C->info.syaratKeahlian, beban, C->info.idProyek) == nullptr) {
-                    cout << "Tidak ada kandidat yang cocok untuk proyek ini." << endl;
-                } else {
-                    cout << endl;
-                    showRekomendasiKandidat(root, C->info.syaratKeahlian, beban, C->info.idProyek);
-                }
-            }
-        } else if (pil == 29) {
-            string idP;
-            cout << "ID Proyek: ";
-            cin >> idP;
-            adrproyek C = searchProyek(firstChild, idP);
-            if (C == nullptr) {
-                cout << "Proyek tidak ditemukan." << endl;
-            } else {
-                int beban = 0;
-                if (C->info.status == "Ongoing") {
-                    beban = C->info.porsiKerja;
-                }
-                adrParent terbaik = cariKandidatTerbaik(root, C->info.syaratKeahlian, beban, C->info.idProyek);
-                if (terbaik == nullptr) {
-                    cout << "Tidak ada kandidat yang memenuhi syarat." << endl;
-                } else {
-                    cout << "\nKandidat Terbaik:" << endl;
-                    printKaryawan(terbaik);
-                    int ya;
-                    cout << "\nTugaskan proyek ke " << terbaik->info.nama << "? (1 = Ya, 0 = Tidak): ";
-                    cin >> ya;
-                    if (ya == 1) {
-                        tugaskanProyek(terbaik, C);
+                    int yakin;
+                    cout << "Hapus semua proyek? (1 = Ya, 0 = Batal): ";
+                    cin >> yakin;
+                    if (yakin == 1) {
+                        adrproyek P = firstChild;
+                        while (P != nullptr) {
+                            hapusRelasiProyek(L, P->info.idProyek);
+                            P = P->next;
+                        }
+                        deleteAllProyek(firstChild);
+                        cout << "Semua proyek dan relasinya telah dihapus." << endl;
                     }
                 }
+            } else {
+                cout << "Pilihan tidak tersedia." << endl;
             }
         } else if (pil == 0) {
             deleteAllBST(root);
